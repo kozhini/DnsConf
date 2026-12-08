@@ -1,8 +1,9 @@
 package com.novibe.common.config;
 
-import com.novibe.common.util.Log;
+import com.novibe.common.exception.UserInputException;
 
 import static java.util.Objects.isNull;
+import static java.util.Optional.ofNullable;
 
 public class EnvironmentVariables {
 
@@ -18,11 +19,17 @@ public class EnvironmentVariables {
 
     public static final String EXCLUDE_REDIRECT = System.getenv("EXCLUDE_REDIRECT");
 
+    public static final String DONOR_DNS = System.getenv("DONOR_DNS");
+
+    public static final boolean COMPRESS = ofNullable(System.getenv("COMPRESS"))
+            .map(Boolean::parseBoolean)
+            .orElse(false);
+
+
     private static String extractMandatoryVariable(String key) {
         String env = System.getenv(key);
         if (isNull(env) || env.isBlank()) {
-            Log.fail("Mandatory environment variable is not provided: " + key);
-            System.exit(1);
+            throw UserInputException.noStackTrace("Mandatory environment variable is not provided: " + key);
         }
         return env;
     }
